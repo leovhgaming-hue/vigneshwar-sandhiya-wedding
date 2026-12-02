@@ -354,6 +354,37 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .foot .credit{margin-top:60px;font:500 9.5px/1.8 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(245,233,218,.4)}
 .foot .credit a{color:rgba(216,184,149,.75);text-decoration:none}
 
+
+/* ═══ TOUCH (phones/tablets): native swipe carousels, no pinned sections ═══ */
+.touch .story{height:auto;min-height:0;overflow:hidden}
+.touch .story__in{display:block;height:auto;padding:calc(var(--nav) + 34px) 0 64px}
+.touch .stack,.touch #chapters{display:none}
+.touch .story__text{max-width:none;width:100%;text-align:center}
+.touch .story__text .h-script{margin:0 0 6px}
+.sw{position:relative;display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:22px 0 6px;gap:0;width:100vw;margin:0 0 0 calc(50% - 50vw)}
+.sw::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100vw;padding:0 7vw;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;text-align:center}
+.spol{position:relative;width:min(62vw,270px);margin:0 auto 22px;background:#FCF8F1;padding:9px 9px 46px;box-shadow:0 2px 4px rgba(43,30,22,.08),0 24px 44px -22px rgba(43,30,22,.55);transform:rotate(var(--r,0deg));border-radius:2px}
+.spol::before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:24px;margin-left:-42px;background:rgba(232,214,182,.8);transform:rotate(-3deg)}
+.spol img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;filter:sepia(.1)}
+.spol figcaption{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:400 25px/1 var(--script);color:var(--espresso);white-space:nowrap}
+.spol figcaption svg{width:.55em;height:.55em;color:#9A4B35}
+.slide .chapter h3{font-size:20px}
+.slide .chapter p{font-size:14.5px;line-height:1.7;margin:0 auto;max-width:34em}
+.swipe-hint{margin:12px 0 0;font:500 10px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:rgba(139,94,60,.7);transition:opacity .4s}
+.swipe-hint span{display:inline-block;animation:nudge 1.4s ease-in-out infinite}
+.swipe-hint.gone{opacity:0}
+@keyframes nudge{50%{transform:translateX(5px)}}
+.touch .story__foot{flex-direction:column;justify-content:center;align-items:center;gap:18px;margin-top:16px}
+.touch .gallery{height:auto;min-height:0;padding:calc(var(--nav) + 30px) 0 60px}
+.touch .gallery__head{padding-top:0}
+.strip-wrap{position:relative}
+.touch .strip-wrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:26px 0 30px}
+.touch .strip-wrap::-webkit-scrollbar{display:none}
+.touch .strip{margin:0;will-change:auto}
+.touch .frame{scroll-snap-align:center;scroll-snap-stop:always;will-change:auto}
+@media (min-width:768px){ .touch .strip{--fw:min(44vw,340px)} }
+
 /* reveal defaults (JS sets initial states, so content is visible without JS) */
 .static .chapter:not(:first-child){display:none}
 
@@ -391,7 +422,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   .story__text .h-script{margin:0 0 8px;font-size:54px}
   .chapter p{font-size:14.5px;line-height:1.7}
   .story__foot{justify-content:center;margin-top:16px;gap:18px}
-  .strip{--fw:min(62vw,40svh)}
+  .strip{--fw:min(56vw,36svh)}
   .frame{padding:24px 6px}
   .frame::before{top:6px}.frame::after{bottom:6px}
   .frame::before,.frame::after{height:9px;background-size:20px 9px;background-image:linear-gradient(90deg,transparent 0 5px,rgba(230,215,190,.85) 5px 13px,transparent 13px 20px)}
@@ -501,7 +532,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
     <h2 class="h-script" data-focus>Our Frames</h2>
     <p>A collection of our favourite moments</p>
   </div>
-  <div class="strip" id="strip"></div>
+  <div class="strip-wrap" id="stripWrap"><div class="strip" id="strip"></div></div>
   <div class="gal__ctl">
     <button class="circ" id="gPrev" type="button" aria-label="Previous frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="dots" id="gDots"></div>
@@ -708,6 +739,9 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const motion=!reduce && !!(window.gsap&&window.ScrollTrigger&&window.ScrollSmoother);
 if(!motion) document.documentElement.classList.add("static");
 const isMobile=()=>innerWidth<768;
+/* phones & tablets: swipe carousels instead of pinned scroll (no jumping) */
+const touchMode=matchMedia("(max-width:767px), (hover:none) and (pointer:coarse)").matches;
+if(touchMode) document.documentElement.classList.add("touch");
 const TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 if(motion){ gsap.registerPlugin(ScrollTrigger,ScrollSmoother); if(window.SplitText) gsap.registerPlugin(SplitText); }
 
@@ -928,7 +962,7 @@ function paintGalDots(i){ galIdx=i; $$("button",gDots).forEach((b,k)=>b.classLis
 paintGalDots(0);
 function galleryTo(i){ i=clamp(i,0,G.length-1);
   if(galST){ const y=galST.start+(galST.end-galST.start)*i/(G.length-1); smoother?smoother.scrollTo(y,true):scrollTo({top:y,behavior:"smooth"}); }
-  else { const f=strip.children[i]; f.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); paintGalDots(i); } }
+  else { const w=$("#stripWrap"), f=strip.children[i]; w.scrollTo({left:f.offsetLeft+f.offsetWidth/2-w.clientWidth/2,behavior:reduce?"auto":"smooth"}); paintGalDots(i); } }
 $("#gPrev").addEventListener("click",()=>galleryTo(galIdx-1));
 $("#gNext").addEventListener("click",()=>galleryTo(galIdx+1));
 
@@ -941,6 +975,33 @@ $("#lbX").addEventListener("click",closeLb); $("#lbP").addEventListener("click",
 lb.addEventListener("click",e=>{ if(e.target===lb) closeLb(); });
 addEventListener("keydown",e=>{ if(!lb.classList.contains("open")) return; if(e.key==="ArrowLeft") showLb(lbI-1); if(e.key==="ArrowRight") showLb(lbI+1); });
 let sx=null; lb.addEventListener("pointerdown",e=>{sx=e.clientX;}); lb.addEventListener("pointerup",e=>{ if(sx==null)return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>50) showLb(lbI+(dx<0?1:-1)); });
+
+
+/* ════ TOUCH: swipeable story + film strip (native scroll, no pinning) ══ */
+function swipeIndex(track,kids=[...track.children]){ const mid=track.scrollLeft+track.clientWidth/2; let best=0,bd=1e9;
+  kids.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid); if(d<bd){bd=d;best=i;}}); return best; }
+function swipeTo(track,i){ const c=track.children[clamp(i,0,track.children.length-1)]; if(c) track.scrollTo({left:c.offsetLeft+c.offsetWidth/2-track.clientWidth/2,behavior:reduce?"auto":"smooth"}); }
+function initTouchStory(){
+  const pols=$$("#stack .pol").reverse(), ch=$$("#chapters .chapter"), dots=$$("#storyDots button");
+  const sw=document.createElement("div"); sw.className="sw"; sw.setAttribute("aria-label","Our story — swipe for the next chapter");
+  ch.forEach((c,i)=>{ const p=pols[i]; const sl=document.createElement("div"); sl.className="slide";
+    const f=document.createElement("figure"); f.className="spol"; f.style.setProperty("--r",["-2deg","1.6deg","-1deg"][i]||"0deg");
+    f.append($("img",p).cloneNode(true), $("figcaption",p).cloneNode(true)); $("img",f).removeAttribute("loading");
+    sl.append(f, c.cloneNode(true)); sw.appendChild(sl); });
+  $(".story__foot").before(sw);
+  const hint=document.createElement("p"); hint.className="swipe-hint"; hint.innerHTML="Swipe <span>›</span>"; sw.after(hint);
+  let raf=0; sw.addEventListener("scroll",()=>{cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{const i=swipeIndex(sw); dots.forEach((b,k)=>b.classList.toggle("on",k===i)); if(i>0) hint.classList.add("gone");});},{passive:true});
+  dots.forEach((b,i)=>b.addEventListener("click",()=>swipeTo(sw,i)));
+}
+function initTouchGallery(){
+  const w=$("#stripWrap"), frames=[...strip.children];
+  const paint=()=>{ const mid=w.scrollLeft+w.clientWidth/2, vw=w.clientWidth;
+    frames.forEach(f=>{ const d=clamp((f.offsetLeft+f.offsetWidth/2-mid)/vw,-1.2,1.2), ad=Math.min(Math.abs(d),1);
+      f.style.transform=`translateY(${(d*d*26).toFixed(1)}px) rotate(${(d*5).toFixed(2)}deg) scale(${(1.03-ad*.1).toFixed(3)})`; f.style.setProperty("--dim",(ad*.7).toFixed(3)); });
+    paintGalDots(swipeIndex(w,frames)); };
+  let raf=0; w.addEventListener("scroll",()=>{cancelAnimationFrame(raf); raf=requestAnimationFrame(paint);},{passive:true});
+  addEventListener("resize",paint); paint();
+}
 
 /* ════ SCROLL CHOREOGRAPHY ═══════════════════════════════════════ */
 let scrollInit=false;
@@ -959,6 +1020,7 @@ function initScroll(){
   gsap.to("#heroText",{yPercent:-22,opacity:0,ease:"none",scrollTrigger:{trigger:"#home",start:"top top",end:"80% top",scrub:true}});
   gsap.to(".hero .vf",{opacity:0,ease:"none",scrollTrigger:{trigger:"#home",start:"10% top",end:"60% top",scrub:true}});
 
+  if(touchMode){ initTouchStory(); initTouchGallery(); } else {
   // STORY — polaroids fly off chapter by chapter
   const pols=$$("#stack .pol"), ch=$$("#chapters .chapter"), sDots=$$("#storyDots button");
   gsap.set(ch.slice(1),{opacity:0,y:18});
@@ -987,6 +1049,8 @@ function initScroll(){
   let galNear=false; new IntersectionObserver(([e])=>{galNear=e.isIntersecting;},{rootMargin:"50% 0px"}).observe($("#gallery"));
   gsap.ticker.add(()=>{ if(galNear) bend(); });
   ScrollTrigger.addEventListener("refresh",bend); bend();
+
+  }
 
   // headings come into focus like a lens pulling focus
   $$("[data-focus]").forEach(h=>gsap.from(h,{opacity:0,filter:"blur(12px)",scale:1.06,duration:1.2,ease:"power3.out",clearProps:"filter",
