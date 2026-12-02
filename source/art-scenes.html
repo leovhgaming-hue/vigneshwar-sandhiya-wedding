@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}svg{display:block}</style></head><body>
+<script>
+let seed=7; const R=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*(seed/2147483647);};
+const W=1600,H=1000;
+function ridge(y0,amp,n,jag=0){ // smooth hill line across width -> closed path to bottom
+  const pts=[];for(let i=0;i<=n;i++){const x=-50+(W+100)*i/n;pts.push([x,y0+Math.sin(i*1.3+R(0,6))*amp*.5+R(-amp,amp)*.5]);}
+  let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const [x0,y0_]=pts[i],[x1,y1]=pts[i+1];d+=` Q${x0},${y0_} ${(x0+x1)/2},${(y0_+y1)/2}`;}d+=` L${pts[pts.length-1][0]},${pts[pts.length-1][1]}`;
+  return d+` L${W+50},${H+10} L-50,${H+10}Z`;}
+function grass(yb,count,hmin,hmax,col){let d="";for(let i=0;i<count;i++){const x=R(-20,W+20),h=R(hmin,hmax),lean=R(-40,40),w=R(1.5,4);
+  d+=`M${x-w},${yb} Q${x+lean*.4},${yb-h*.6} ${x+lean},${yb-h} Q${x+lean*.4+1},${yb-h*.6} ${x+w},${yb}Z`;}
+  return `<path d="${d}" fill="${col}"/>`;}
+function couple(x,y,s,col){ // silhouette, man left with camera strap, woman in saree right
+  return `<g transform="translate(${x},${y}) scale(${s})" fill="${col}">
+  <circle cx="0" cy="-283" r="17"/><path d="M-6,-268 h12 v10 h-12z"/>
+  <path d="M-27,-256 Q0,-264 27,-256 L30,-200 L33,-150 L22,-148 L20,-200 L19,-150 Q0,-144 -19,-150 L-21,-205 L-30,-150 L-36,-152 Z"/>
+  <path d="M-20,-152 L20,-152 L19,-80 L16,0 L3,0 L2,-110 L-2,-110 L-4,0 L-17,0 L-19,-80Z"/>
+  <path d="M22,-232 Q40,-200 52,-185 L56,-190 Q46,-208 30,-240Z"/>
+  <circle cx="57" cy="-266" r="15"/><circle cx="68" cy="-272" r="8"/>
+  <path d="M52,-252 Q62,-256 72,-250 L76,-200 L71,-172 Q86,-110 100,0 L30,0 Q42,-100 50,-170 L46,-200Z"/>
+  <path d="M71,-248 Q96,-214 104,-160 Q108,-120 118,-90 L112,-86 Q98,-130 90,-170 Q84,-210 66,-244Z"/>
+  <path d="M52,-232 Q42,-210 54,-186 L58,-190 Q50,-208 58,-228Z"/>
+  </g>`;}
+function sunGlow(cx,cy,r,inner="#FFF3C9",mid="#FFC86B"){return `<radialGradient id="sg${cx}" cx="${cx}" cy="${cy}" r="${r}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${inner}"/><stop offset=".06" stop-color="${inner}"/><stop offset=".12" stop-color="${mid}" stop-opacity=".9"/><stop offset=".45" stop-color="${mid}" stop-opacity=".25"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></radialGradient>`;}
+const scenes={};
+// 1. golden hills + couple (hero)
+scenes.hills=()=>{seed=11;return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2A3E"/><stop offset=".35" stop-color="#B8684A"/><stop offset=".62" stop-color="#F2B66C"/><stop offset=".75" stop-color="#FCE1A6"/></linearGradient>
+${sunGlow(980,560,900)}<filter id="hz"><feGaussianBlur stdDeviation="2"/></filter><filter id="hz6"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#sg980)"/>
+<g opacity=".35" filter="url(#hz6)"><ellipse cx="400" cy="300" rx="420" ry="26" fill="#FFD9A0"/><ellipse cx="1300" cy="230" rx="360" ry="20" fill="#F4B98A"/></g>
+<path d="${ridge(600,40,9)}" fill="#C9895E" opacity=".75" filter="url(#hz)"/>
+<path d="${ridge(660,50,8)}" fill="#8E5638" opacity=".9" filter="url(#hz)"/>
+<path d="${ridge(740,45,7)}" fill="#5A3422"/>
+<path d="M-50,900 Q300,760 760,770 Q1150,780 1650,880 L1650,1010 L-50,1010Z" fill="#2E1B12"/>
+${couple(1020,792,.62,"#22140D")}
+<g opacity=".9">${grass(1000,260,40,170,"#1A0F09")}</g>
+<rect width="${W}" height="${H}" fill="url(#sg980)" opacity=".35"/>
+</svg>`;};
+// 2. beach sunset
+scenes.beach=()=>{seed=23;let waves="";for(let i=0;i<26;i++){const y=640+i*i*.55,o=.25+i*.02;waves+=`<path d="M0,${y} Q400,${y-4} 800,${y} T1600,${y}" stroke="#FFE0A8" stroke-opacity="${(.18-i*.005).toFixed(3)}" stroke-width="${1+i*.12}" fill="none"/>`;}
+return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D2440"/><stop offset=".4" stop-color="#C0645A"/><stop offset=".62" stop-color="#F6B36E"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C77A55"/><stop offset="1" stop-color="#2A1A1E"/></linearGradient>${sunGlow(800,600,800)}
+<linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".9"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></linearGradient></defs>
+<rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#sg800)"/>
+<rect y="620" width="${W}" height="380" fill="url(#sea)"/><path d="M760,622 L840,622 L1000,1000 L600,1000Z" fill="url(#path)" opacity=".7"/>${waves}
+<path d="M-50,860 Q500,820 900,850 Q1300,880 1650,840 L1650,1010 L-50,1010Z" fill="#3B2419"/>
+${couple(560,880,.42,"#1E120C")}</svg>`;};
+// 3. warm bokeh
+scenes.bokeh=()=>{seed=5;let c="";const cols=["#FFC05A","#F2913A","#FFD98A","#E2702E","#FFB347"];
+for(let i=0;i<70;i++){const r=R(20,95),x=R(-50,W+50),y=R(-50,H+50),col=cols[i%5];c+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${R(.12,.5).toFixed(2)}" stroke="${col}" stroke-opacity="${R(.2,.6).toFixed(2)}" stroke-width="2"/>`;}
+return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg" cx=".5" cy=".55" r=".8"><stop offset="0" stop-color="#5A3220"/><stop offset="1" stop-color="#140B08"/></radialGradient><filter id="b"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<rect width="${W}" height="${H}" fill="url(#bg)"/><g filter="url(#b)">${c}</g>
+<g transform="translate(800,520)" fill="#1A0E08"><path d="M-160,480 Q-150,200 -60,120 Q0,80 60,120 Q150,200 160,480Z" opacity=".0"/></g></svg>`;};
+// 4. temple gopuram dusk
+scenes.temple=()=>{seed=31;let tiers="";const cx=1050;for(let i=0;i<8;i++){const w=300-i*30,y=780-i*58;tiers+=`<path d="M${cx-w/2},${y} L${cx+w/2},${y} L${cx+w/2-8},${y-50} L${cx-w/2+8},${y-50}Z"/>`;
+ for(let k=-3;k<=3;k++) tiers+=`<rect x="${cx+k*(w/8)-5}" y="${y-44}" width="10" height="16" rx="5"/>`; }
+tiers+=`<path d="M${cx-70},${780-8*58} Q${cx},${780-8*58-90} ${cx+70},${780-8*58}Z"/>`;for(let k=-2;k<=2;k++) tiers+=`<path d="M${cx+k*24-3},${780-8*58-40-(2-Math.abs(k))*12} l3,-26 l3,26z"/>`;
+let lamps="";for(let i=0;i<40;i++){const x=R(0,W),y=R(830,900);lamps+=`<circle cx="${x}" cy="${y}" r="${R(2,5)}" fill="#FFD27A"/>`;}
+return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1A33"/><stop offset=".45" stop-color="#6E3B4E"/><stop offset=".75" stop-color="#E09A62"/><stop offset=".9" stop-color="#F6C784"/></linearGradient>${sunGlow(500,820,700,"#FFE6B0","#F3A35E")}
+<filter id="gl"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#sg500)"/>
+<g fill="#2A1612">${tiers}</g>
+<path d="M-50,800 Q200,770 380,790 L420,760 L470,795 Q800,780 1650,800 L1650,1010 L-50,1010Z" fill="#1F110D"/>
+<g filter="url(#gl)">${lamps}</g>${lamps}
+${(()=>{let p="";for(let i=0;i<9;i++){const x=80+i*190+R(-30,30),h=R(180,260);p+=`<path d="M${x},800 Q${x+R(-10,10)},${800-h/2} ${x+R(-15,15)},${800-h}" stroke="#1F110D" stroke-width="7" fill="none"/>`;
+ for(let l=0;l<7;l++){const a=l/7*6.28;p+=`<path d="M${x},${800-h} q${Math.cos(a)*60},${Math.sin(a)*25-20} ${Math.cos(a)*120},${Math.sin(a)*40+20}" stroke="#1F110D" stroke-width="6" fill="none" stroke-linecap="round"/>`;}}return p;})()}
+</svg>`;};
+// 5. lamps (diyas) glow
+scenes.lamps=()=>{seed=41;let d="";for(let row=0;row<3;row++){const y=700+row*110,n=7-row,s=1+row*.45;for(let i=0;i<n;i++){const x=W/2+(i-(n-1)/2)*(1500/n)+R(-20,20);
+ d+=`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="40" rx="70" ry="14" fill="#FFB24F" opacity=".25" filter="url(#b8)"/>
+ <path d="M-46,0 Q-40,34 0,36 Q40,34 46,0 Q20,8 0,8 Q-20,8 -46,0Z" fill="#6B3A1E"/><path d="M-46,0 Q0,12 46,0" stroke="#C07A3A" stroke-width="3" fill="none"/>
+ <ellipse cx="0" cy="-30" rx="40" ry="60" fill="#FFC46A" opacity=".35" filter="url(#b18)"/>
+ <path d="M0,-38 Q12,-18 8,-4 Q0,4 -8,-4 Q-12,-18 0,-38Z" fill="#FFE39A"/><path d="M0,-26 Q6,-12 3,-4 Q0,0 -3,-4 Q-6,-12 0,-26Z" fill="#FFFBEA"/></g>`;}}
+return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg" cx=".5" cy=".75" r=".9"><stop offset="0" stop-color="#4A2614"/><stop offset="1" stop-color="#0E0705"/></radialGradient>
+<filter id="b8" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter><filter id="b18" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="18"/></filter></defs><rect width="${W}" height="${H}" fill="url(#bg)"/>
+${(()=>{let p="";for(let i=0;i<40;i++)p+=`<circle cx="${R(0,W)}" cy="${R(0,560)}" r="${R(10,50)}" fill="#FFC46A" opacity="${R(.04,.16).toFixed(2)}" filter="url(#b8)"/>`;return p;})()}${d}</svg>`;};
+// 6. palms dusk
+scenes.palms=()=>{seed=53;let p="";for(let i=0;i<6;i++){const x=R(80,W-80),h=R(380,640),b=R(-80,80),tx=x+b,ty=1000-h,s=R(.8,1.25);
+ p+=`<path d="M${x-8},1000 Q${x+b*.3},${1000-h*.5} ${tx},${ty} L${tx+6},${ty} Q${x+b*.3+10},${1000-h*.5} ${x+8},1000Z"/>`;
+ for(let l=0;l<9;l++){const a=-Math.PI+l/8*Math.PI+R(-.2,.2),L=R(150,230)*s,ex=tx+Math.cos(a)*L,ey=ty+Math.sin(a)*L*.5+L*.35;
+  p+=`<path d="M${tx},${ty} Q${tx+Math.cos(a)*L*.5},${ty+Math.sin(a)*L*.5-30} ${ex},${ey} Q${tx+Math.cos(a)*L*.5},${ty+Math.sin(a)*L*.5-14} ${tx},${ty+4}Z"/>`;}}
+return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22203A"/><stop offset=".5" stop-color="#9A4E58"/><stop offset=".85" stop-color="#F0A866"/></linearGradient>${sunGlow(1150,860,700,"#FFE3A8","#F49A58")}</defs>
+<rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#sg1150)"/>
+<path d="${ridge(900,20,10)}" fill="#3A1F1C"/><g fill="#170C0B">${p}</g></svg>`;};
+document.body.innerHTML=Object.entries(scenes).map(([k,f])=>`<div id="${k}" style="width:${W}px;height:${H}px">${f()}</div>`).join("");
+</script></body></html>
